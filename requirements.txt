@@ -1,3 +1,5 @@
-   opencv-python
-   mediapipe==0.10.14
-   pyautogui
+# MediaPipe brings OpenCV (cv2) and numpy with it, so they are not listed here.
+# 0.10.21 is the newest version that still has the hands API this app uses;
+# mediapipe 0.10.30 and later dropped it.
+mediapipe==0.10.21
+pyautogui
