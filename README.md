@@ -1,22 +1,19 @@
-# Hand Control 2.0
+# Hand Control
 
-تحكم في اللاب كله بإيدك، من غير ما تلمسه. الكاميرا بس هي اللي بتشوف إيدك، والتطبيق بيحوّل الحركة لماوس وكيبورد.
+أنا سامي، طالب علوم حاسب. البرنامج ده بيخلي الكاميرا تشوف إيدك وتحوّل حركتها لماوس
+وكيبورد، فتقدر تتحكم في اللاب من غير ما تلمسه.
 
-مجاني ومفتوح المصدر (MIT)، مفيش أي API مدفوع، ومفيش حساب ولا تسجيل. شغّال على ويندوز، وبايثون 3.9 - 3.12 على ماك ولينكس كمان.
+مجاني ومفتوح المصدر (MIT)، مفيش API مدفوع، ومفيش حساب ولا تسجيل. شغّال على ويندوز،
+وبايثون 3.9 لـ 3.12 على ماك ولينكس كمان.
 
----
+## ليه عملته
 
-## التحميل (لأي حد، من غير حساب جيت هاب)
+كنت عايز أعرف الكاميرا تقدر تفهم إيد الإنسان قد إيه من غير أي جهاز زيادة. الفكرة بدأت
+بتجربة صغيرة على MediaPipe، وبعدين بقيت تطبيق كامل: عشرين حركة، وإعدادات من ملف،
+ونافذة بتوريك إيدك وهي شغالة.
 
-1. افتح صفحة التنزيل: <https://github.com/samygamalelshaeir-lab/hand-control/releases/latest>
-2. نزّل `HandControl.exe` من خانة Assets.
-3. دوس عليه مرتين. أول تشغيل بياخد من 10 لـ 30 ثانية.
-
-صفحة التنزيل مفتوحة لأي حد، مش محتاجة حساب ولا تسجيل دخول. اللينك ينفع تبعته لأي شخص.
-
-> **تحذير ويندوز:** الملف مش موقّع رقميًا (الكود الموقّع بفلوس)، فـ SmartScreen ممكن يقول "Windows protected your PC". دوس **More info** وبعدين **Run anyway**. ده طبيعي لأي برنامج مفتوح المصدر مش موقّع.
-
----
+ولأني بستخدمه بنفسي، عملته عربي ويفتح على طول: من غير نت، من غير حساب، ومن غير أي
+خطوات إعداد.
 
 ## الحركات (20 حركة)
 
@@ -43,11 +40,11 @@
 | 👆+👍 شكل L والإبهام لفوق | تكبير (zoom in) |
 | 👆+👎 شكل L والإبهام لتحت | تصغير (zoom out) |
 
-الحركة لازم تفضل ثابتة كام فريم قبل ما تتنفذ، والحركة الواحدة بتتنفذ مرة واحدة بس مهما فضلت ماسكها. لو عايز تكررها، غيّر وضع إيدك وارجع لها تاني.
+الحركة لازم تفضل ثابتة كام فريم قبل ما تتنفذ، والحركة الواحدة بتتنفذ مرة واحدة بس مهما
+فضلت ماسكها. لو عايز تكررها، غيّر وضع إيدك وارجع لها تاني.
 
-الكف المفتوح والإبهام مطوي جوه (أربع صوابع) = تبديل نوافذ. عشان كده سيب الإبهام بره لما تيجي تحرك المؤشر.
-
----
+الكف المفتوح والإبهام مطوي جوه (أربع صوابع) = تبديل نوافذ، عشان كده سيب الإبهام بره لما
+تيجي تحرك المؤشر.
 
 ## المفاتيح في نافذة الكاميرا
 
@@ -61,11 +58,50 @@
 
 الكارت اللي فيه كل الحركات بيظهر لوحده أول 8 ثواني، فمش محتاج تحفظ حاجة قبل ما تبدأ.
 
----
+## التحميل
+
+1. افتح صفحة التنزيل: <https://github.com/samygamalelshaeir-lab/hand-control/releases/latest>
+2. نزّل `HandControl.exe` من خانة Assets.
+3. دوس عليه مرتين. أول تشغيل بياخد من 10 لـ 30 ثانية.
+
+> **قبل ما تشغّله:** الملف مش موقّع رقميًا، فـ SmartScreen ممكن يقول "Windows protected
+> your PC": دوس **More info** وبعدين **Run anyway**. على أجهزة فيها Smart App Control
+> شغال، ويندوز ممكن يمنعه خالص من غير زرار "Run anyway". متغيّرش إعدادات حماية جهازك
+> عشان تشغّل برنامج من حد مش عارفه.
+
+### التحقق من الملف (SHA-256)
+
+بصمة ملف `HandControl.exe` في النسخة v1.1:
+
+```
+bff661f2c7392c0cb5957aa80a01e8cd35a0d58aad88d0673ec0d2d12184cfb3
+```
+
+في PowerShell:
+
+```
+Get-FileHash .\HandControl.exe -Algorithm SHA256
+```
+
+لازم تطلع نفس البصمة بالحرف.
+
+## الحدود، بصراحة
+
+- **الإضاءة والإيد قريبة**: الحركة مش بتتنفذ لو الإيد بعيدة عن الكاميرا أو الأوضة ضلمة.
+- **الحركة الواحدة بتتنفذ مرة واحدة** لحد ما تغيّر وضع إيدك، وده مقصود عشان ميعملش
+  كليك مية مرة بالغلط.
+- **القرصة هي اللي بتمسك وتسيب**، ولو الإبهام مطوي جوه الكف وانت بتحرك المؤشر، البرنامج
+  ممكن يحسبها تبديل نوافذ.
+- **البرنامج بيحرك الماوس والكيبورد فعلاً**، فخلي بالك وانت بتجربه أول مرة، ومسافة
+  الإيقاف (`مسافة`) في متناولك.
+- **الملف كبير** (حوالي 231 ميجا) لأن MediaPipe كلها جواه، ومحتاج ويندوز 10 أو 11،
+  وبايثون 3.12 أو أقل لو هتشغّله من السورس (مش 3.13).
+- **مش بيشتغل على شاشات لمس** ولا بيستخدم كاميرا أكتر من واحدة في نفس الوقت.
 
 ## ملف الإعدادات
 
-أول تشغيل بيعمل ملف `hand_control_config.json` جنب البرنامج. تقدر تظبط منه كل حاجة من غير ما تلمس الكود:
+أول تشغيل بيعمل ملف `hand_control_config.json` جنب البرنامج. تقدر تظبط منه كل حاجة من
+غير ما تلمس الكود:
 
 | الإعداد | المعنى |
 |---|---|
@@ -87,11 +123,7 @@
 
 لو الملف فيه غلط، البرنامج بيشتغل بالإعدادات الافتراضية وبيقولك في الكونسول.
 
----
-
 ## التشغيل من السورس
-
-محتاج بايثون 3.9 - 3.12 (مش 3.13، مكتبة MediaPipe لسه مش مدعمة فيه).
 
 ```bash
 git clone https://github.com/samygamalelshaeir-lab/hand-control.git
@@ -104,18 +136,21 @@ python hand_control.py
 
 ## الاختبارات
 
-كل الحركات بتتختبر من غير كاميرا: الكاميرا و MediaPipe و pyautogui بيتستبدلوا بمدخلات مكتوبة، لكن باقي الكود هو الكود الحقيقي.
+كل الحركات بتتختبر من غير كاميرا: الكاميرا و MediaPipe و pyautogui بيتستبدلوا بمدخلات
+مكتوبة، لكن باقي الكود هو الكود الحقيقي.
 
 ```bash
 pip install -r requirements-dev.txt
 python tests/run_tests.py
 ```
 
-فيه كمان اختبار من الآخر للآخر (`tests/test_app_loop.py`) بيشغّل `hand_control.main()` نفسه ويتأكد إن كل حركة بتوصل للموس والكيبورد بالشكل الصح.
+فيه كمان اختبار من الآخر للآخر (`tests/test_app_loop.py`) بيشغّل `hand_control.main()`
+نفسه ويتأكد إن كل حركة بتوصل للموس والكيبورد بالشكل الصح.
 
 ## فيديو الديمو
 
-`demo/make_demo.py` بيسجّل فيديو للتطبيق وهو شغال. نفس الاختبارات: التطبيق الحقيقي، وإدخال الإيد متحاكي.
+`demo/make_demo.py` بيسجّل فيديو للتطبيق وهو شغال. نفس الاختبارات: التطبيق الحقيقي،
+وإدخال الإيد متحاكي.
 
 ```bash
 python demo/make_demo.py --out demo/hand-control-demo.mp4
@@ -128,9 +163,15 @@ pip install pyinstaller
 python -m PyInstaller --onefile --name HandControl --collect-all mediapipe hand_control.py
 ```
 
-النتيجة في `dist/HandControl.exe`، حجمها حوالي 250 ميجا لأن MediaPipe كلها جواها.
+النتيجة في `dist/HandControl.exe`. فيه GitHub Actions بيبني الـ exe ويرفعه على Releases
+أوتوماتيك لما أدفع تاج زي `v1.1`، فمش محتاج ويندوز عشان تعمل نسخة.
 
-فيه كمان GitHub Actions بيبني الـ exe ويرفعه على Releases أوتوماتيك لما تدفع تاج زي `v1.1`، فمش محتاج ويندوز عشان تعمل نسخة.
+## الخصوصية
+
+- صورة الكاميرا مش بتتعرض ومش بتتسجل ومش بتترفع على أي سيرفر.
+- مفيش نت مطلوب بعد التنزيل، ومفيش حساب ومفيش تتبّع.
+- اللي بيتحفظ على جهازك: `hand_control_config.json` (إعداداتك)، وملف لوج لو البرنامج
+  كتبه.
 
 ## مشاكل شائعة
 
@@ -142,7 +183,49 @@ python -m PyInstaller --onefile --name HandControl --collect-all mediapipe hand_
 | المؤشر بيرعش | قلّل `mouse_smoothing` لـ 0.2 أو 0.15 |
 | المؤشر مش بيوصل لطرف الشاشة | قلّل `mouse_margin` لـ 0.1 |
 | الحركة مش بتتنفذ | قرّب إيدك من الكاميرا أو زوّد الإضاءة، وبص على `pinch` في الشاشة |
+| ويندوز منعه ومفيش زرار Run anyway | ده Smart App Control، ومفيش طريقة من جوه البرنامج تتحايل عليه |
 
 ## الترخيص
 
-MIT.
+MIT (شوف `LICENSE`). جوه المشروع موديل MediaPipe Hands بترخيص Apache 2.0.
+
+## إزاي تكلمني
+
+أي سؤال أو مشكلة أو اقتراح: افتح Issue في المستودع ده، أو ابعتلي على جيت هاب
+[@samygamalelshaeir-lab](https://github.com/samygamalelshaeir-lab) أو على
+[LinkedIn](https://www.linkedin.com/in/samy-gamal-elshaeir-181b48357).
+
+## عني
+
+أنا سامي جمال، طالب علوم حاسب في جامعة الملك سلمان الدولية، سنة تالتة، متخرج 2028.
+بابني تطبيقات صغيرة كاملة من أول الفكرة لحد النسخة اللي الناس تنزّلها، وبستخدم بايثون
+و Flutter.
+
+بدوّر على تدريب (internship) في Flutter أو الويب أو الأمن السيبراني، عن بعد أو في مصر.
+
+---
+
+## English
+
+I am Samy Gamal, a computer science student at King Salman International University
+(third year, graduating 2028). Hand Control turns hand gestures in front of a webcam
+into real mouse and keyboard input: MediaPipe tracks 21 hand landmarks per frame,
+OpenCV reads the camera, and pyautogui sends the clicks and key presses. Twenty
+gestures, Arabic on screen, packaged as a single Windows exe.
+
+I built it because I wanted to see how far a plain laptop camera could go, and then
+kept it because I use it myself.
+
+**Honest limits:** it needs decent light and your hand fairly close to the camera, one
+gesture fires once until you change your hand shape, and it really does move your
+mouse, so keep the pause key handy. The exe is about 231 MB because MediaPipe travels
+inside it. It is unsigned, so SmartScreen may warn and Smart App Control on Windows 11
+may block it outright.
+
+**Run it:** Python 3.9 to 3.12, `pip install -r requirements.txt`, then
+`python hand_control.py`. Download page:
+<https://github.com/samygamalelshaeir-lab/hand-control/releases/latest>
+
+**Contact:** open an issue here, or reach me on GitHub at
+[@samygamalelshaeir-lab](https://github.com/samygamalelshaeir-lab). I am looking for an
+internship in Flutter, web or security, remote or in Egypt.
