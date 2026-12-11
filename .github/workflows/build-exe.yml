@@ -1,0 +1,77 @@
+name: Build Windows exe
+
+# Every push of a version tag (v1.1, v1.2, ...) builds HandControl.exe on a real
+# Windows machine and attaches it to a public Release, so anyone can download it
+# without a GitHub account. The release asset is a plain .exe, unsigned.
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    name: Run the gesture and engine tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+      - name: Run tests
+        run: python tests/run_tests.py
+
+  build:
+    name: Build HandControl.exe
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyinstaller
+      - name: Build the exe
+        run: python -m PyInstaller --onefile --name HandControl --collect-all mediapipe hand_control.py
+      - name: Keep the exe as a build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HandControl-exe
+          path: dist/HandControl.exe
+          retention-days: 30
+      - name: Attach the exe to a public Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/HandControl.exe
+          name: Hand Control ${{ github.ref_name }}
+          draft: false
+          prerelease: false
+          body: |
+            Hand Control ${{ github.ref_name }} for Windows.
+
+            Download HandControl.exe below and double-click it. No GitHub account is needed.
+
+            The exe is not code-signed, so Windows SmartScreen may warn on the first
+            run: click More info, then Run anyway.
+
+            Gestures: open palm moves the cursor, fist clicks, two fingers right
+            click, three fingers double click, pinch drags, one finger scrolls or
+            presses the arrow keys, three fingers sideways go back and forward,
+            four fingers switch windows, thumbs control volume and tracks,
+            index + pinky play or pause, pinky mutes, and the L shape zooms.
+            Press space to pause the hand control and q to quit.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
