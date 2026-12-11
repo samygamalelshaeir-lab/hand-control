@@ -12,8 +12,13 @@
 بتجربة صغيرة على MediaPipe، وبعدين بقيت تطبيق كامل: عشرين حركة، وإعدادات من ملف،
 ونافذة بتوريك إيدك وهي شغالة.
 
-ولأني بستخدمه بنفسي، عملته عربي ويفتح على طول: من غير نت، من غير حساب، ومن غير أي
-خطوات إعداد.
+ولأني بستخدمه بنفسي، عملته يفتح على طول: من غير نت، من غير حساب، ومن غير أي خطوات
+إعداد.
+
+![نافذة البرنامج](docs/shots/hand-control.png)
+
+الكلام على الشاشة إنجليزي قصير، لأن OpenCV مبيعرفش يرسم حروف عربية. الرسائل في
+الكونسول عربي وإنجليزي (بتظبطها من `language` في الإعدادات).
 
 ## الحركات (20 حركة)
 
@@ -96,7 +101,9 @@ Get-FileHash .\HandControl.exe -Algorithm SHA256
   الإيقاف (`مسافة`) في متناولك.
 - **الملف كبير** (حوالي 231 ميجا) لأن MediaPipe كلها جواه، ومحتاج ويندوز 10 أو 11،
   وبايثون 3.12 أو أقل لو هتشغّله من السورس (مش 3.13).
-- **مش بيشتغل على شاشات لمس** ولا بيستخدم كاميرا أكتر من واحدة في نفس الوقت.
+- **الشاشة إنجليزي**: الأسماء اللي بتظهر جوه النافذة إنجليزي قصير، والعربي في الكونسول
+  بس، وده قيد في OpenCV نفسه مش اختيار.
+- **كاميرا واحدة** في نفس الوقت، ومش بيستخدم شاشات لمس.
 
 ## ملف الإعدادات
 
@@ -211,7 +218,9 @@ I am Samy Gamal, a computer science student at King Salman International Univers
 (third year, graduating 2028). Hand Control turns hand gestures in front of a webcam
 into real mouse and keyboard input: MediaPipe tracks 21 hand landmarks per frame,
 OpenCV reads the camera, and pyautogui sends the clicks and key presses. Twenty
-gestures, Arabic on screen, packaged as a single Windows exe.
+gestures, packaged as a single Windows exe. The on-screen labels are short English
+words because OpenCV cannot draw Arabic letters; the console messages are Arabic and
+English.
 
 I built it because I wanted to see how far a plain laptop camera could go, and then
 kept it because I use it myself.
