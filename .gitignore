@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+hand_control_config.json
+hand_control.log
+demo/*.mp4

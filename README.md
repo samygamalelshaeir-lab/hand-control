@@ -1,90 +1,148 @@
-# Hand Control
+# Hand Control 2.0
 
-Control your laptop with hand gestures, using only the webcam.
+تحكم في اللاب كله بإيدك، من غير ما تلمسه. الكاميرا بس هي اللي بتشوف إيدك، والتطبيق بيحوّل الحركة لماوس وكيبورد.
 
-Built with Python, [MediaPipe](https://developers.google.com/mediapipe) (hand tracking), OpenCV (camera) and pyautogui (keyboard and mouse control).
+مجاني ومفتوح المصدر (MIT)، مفيش أي API مدفوع، ومفيش حساب ولا تسجيل. شغّال على ويندوز، وبايثون 3.9 - 3.12 على ماك ولينكس كمان.
 
-## Gestures
+---
 
-| Gesture | What it does |
+## التحميل (لأي حد، من غير حساب جيت هاب)
+
+1. افتح صفحة التنزيل: <https://github.com/samygamalelshaeir-lab/hand-control/releases/latest>
+2. نزّل `HandControl.exe` من خانة Assets.
+3. دوس عليه مرتين. أول تشغيل بياخد من 10 لـ 30 ثانية.
+
+صفحة التنزيل مفتوحة لأي حد، مش محتاجة حساب ولا تسجيل دخول. اللينك ينفع تبعته لأي شخص.
+
+> **تحذير ويندوز:** الملف مش موقّع رقميًا (الكود الموقّع بفلوس)، فـ SmartScreen ممكن يقول "Windows protected your PC". دوس **More info** وبعدين **Run anyway**. ده طبيعي لأي برنامج مفتوح المصدر مش موقّع.
+
+---
+
+## الحركات (20 حركة)
+
+| الحركة | اللي بتعمله |
 |---|---|
-| 👍 Thumbs up | Volume up (keeps going while you hold it) |
-| 👎 Thumbs down | Volume down (keeps going while you hold it) |
-| ☝️ Point right with your index finger | Right arrow |
-| ☝️ Point left with your index finger | Left arrow |
-| 🤏 Pinch thumb and index together | Space bar (one press per pinch) |
-| 🖐️ Open palm | Move the mouse cursor (the cursor follows your hand) |
-| ✊ Closed fist | Left click (one click per fist, open your hand before clicking again) |
+| 🖐 كف مفتوح | تحريك المؤشر (المؤشر بيمشي مع إيدك) |
+| ✊ قبضة | كليك شمال |
+| ✌️ صبعين (سبابة ووسطى) | كليك يمين |
+| 🤟 تلات صوابع | دبل كليك |
+| 🤏 قرصة (إبهام + سبابة) | امسك واسحب، ولما تسيب القرصة تفصل (سحب وإفلات) |
+| ☝️ صبع واحد لفوق | سكرول فوق (بيكرر طول ما إنت ماسك) |
+| ☝️ صبع واحد لتحت | سكرول تحت |
+| ☝️ صبع واحد لليمين | سهم يمين |
+| ☝️ صبع واحد للشمال | سهم شمال |
+| ☝️☝️☝️ تلات صوابع للشمال | رجوع (alt+left) |
+| ☝️☝️☝️ تلات صوابع لليمين | تقدّم (alt+right) |
+| 🖖 أربع صوابع والإبهام مطوي جوه الكف | تبديل النوافذ (alt+tab) |
+| 👍 إبهام لفوق | صوت أعلى |
+| 👎 إبهام لتحت | صوت أوطى |
+| 🤙 إبهام لليمين | المقطع اللي بعده |
+| 🤙 إبهام للشمال | المقطع اللي قبله |
+| 🤘 سبابة + خنصر | تشغيل / إيقاف (play / pause) |
+| 🤫 خنصر بس | كتم الصوت (mute) |
+| 👆+👍 شكل L والإبهام لفوق | تكبير (zoom in) |
+| 👆+👎 شكل L والإبهام لتحت | تصغير (zoom out) |
 
-Press `q` in the camera window to quit. Closing the camera window also quits.
+الحركة لازم تفضل ثابتة كام فريم قبل ما تتنفذ، والحركة الواحدة بتتنفذ مرة واحدة بس مهما فضلت ماسكها. لو عايز تكررها، غيّر وضع إيدك وارجع لها تاني.
 
-## Quick start (Windows, no Python needed)
+الكف المفتوح والإبهام مطوي جوه (أربع صوابع) = تبديل نوافذ. عشان كده سيب الإبهام بره لما تيجي تحرك المؤشر.
 
-1. Go to the [Releases](../../releases) page.
-2. Download `HandControl.exe`.
-3. Double-click it. The first launch takes 10-30 seconds.
+---
 
-> Windows may show a "protected your PC" warning because the app is not code-signed. Click **More info → Run anyway**.
+## المفاتيح في نافذة الكاميرا
 
-> The release was built before mouse control was added. Rebuild it from source (below) to get the mouse gestures.
+| المفتاح | الوظيفة |
+|---|---|
+| `مسافة` | إيقاف / تشغيل التحكم (الإيد بتتجاهل خالص) |
+| `g` | إظهار / إخفاء كارت الحركات |
+| `h` | إخفاء الشاشة (HUD) |
+| `r` | إعادة تحميل ملف الإعدادات |
+| `q` | خروج |
 
-## Run from source
+الكارت اللي فيه كل الحركات بيظهر لوحده أول 8 ثواني، فمش محتاج تحفظ حاجة قبل ما تبدأ.
 
-Requires Python 3.9 - 3.12.
+---
+
+## ملف الإعدادات
+
+أول تشغيل بيعمل ملف `hand_control_config.json` جنب البرنامج. تقدر تظبط منه كل حاجة من غير ما تلمس الكود:
+
+| الإعداد | المعنى |
+|---|---|
+| `camera_index` | رقم الكاميرا (0 أول كاميرا، 1 اللي بعدها) |
+| `stable_frames` | كام فريم الحركة لازم تثبت قبل ما تتنفذ |
+| `pinch_threshold` | قد إيه لازم الإبهام والسبابة يقربوا لبعض عشان تتحسب قرصة |
+| `point_min_length` | طول الصبع اللي يتعبر إشارة |
+| `mouse_margin` | نسبة من حدود الكاميرا بتتجاهل، عشان المؤشر يوصل لطرف الشاشة |
+| `mouse_smoothing` | من 0 لـ 1: أعلى = المؤشر يتبع الإيد أسرع |
+| `drag_smoothing` | نفس الحاجة وقت السحب |
+| `mouse_sensitivity` | أكبر من 1 = حركة الإيد الصغيرة تغطي الشاشة كلها |
+| `cooldown_seconds` | أقل وقت بين تنفيذين لنفس الحركة |
+| `scroll_interval` / `scroll_step` | سرعة السكرول وقد إيه كل خطوة |
+| `volume_interval` / `arrow_interval` / `zoom_interval` | سرعة التكرار لكل حركة |
+| `shortcuts` | الاختصارات نفسها (`back`, `forward`, `alt_tab`, `zoom_in`, `zoom_out`) |
+| `hud`, `show_fps`, `help_seconds` | شكل الشاشة |
+| `hotkeys` | مفاتيح التحكم (`toggle`, `quit`, `hud`, `reload`, `help`) |
+| `language` | `ar` أو `en` أو `both` لرسائل الكونسول |
+
+لو الملف فيه غلط، البرنامج بيشتغل بالإعدادات الافتراضية وبيقولك في الكونسول.
+
+---
+
+## التشغيل من السورس
+
+محتاج بايثون 3.9 - 3.12 (مش 3.13، مكتبة MediaPipe لسه مش مدعمة فيه).
 
 ```bash
-   git clone https://github.com/samygamalelshaeir-lab/hand-control.git
-   cd hand-control
-   pip install -r requirements.txt
-   python hand_control.py
+git clone https://github.com/samygamalelshaeir-lab/hand-control.git
+cd hand-control
+pip install -r requirements.txt
+python hand_control.py
 ```
 
-If `pip install` fails, you are probably on Python 3.13 or newer. MediaPipe has no installer for it yet; use Python 3.12.
+`python hand_control.py --list-gestures` بيطبع جدول الحركات في الكونسول.
 
-## How it works
+## الاختبارات
 
-1. MediaPipe detects 21 landmarks on your hand in every webcam frame.
-2. `detect_gesture()` compares distances between landmarks (for example, a finger is extended when its tip is farther from the wrist than its middle joint). Distances are divided by hand size, so it works at any distance from the camera.
-3. A gesture must stay stable for a few frames before it triggers (debounce), which avoids accidental presses. Changing your hand stops the old gesture immediately.
-4. pyautogui sends the matching key press, or moves the mouse and clicks.
+كل الحركات بتتختبر من غير كاميرا: الكاميرا و MediaPipe و pyautogui بيتستبدلوا بمدخلات مكتوبة، لكن باقي الكود هو الكود الحقيقي.
 
-## Mouse control
+```bash
+pip install -r requirements-dev.txt
+python tests/run_tests.py
+```
 
-- Hold an **open palm** and the cursor follows your hand. The outer 15% of the camera frame is ignored, so you can reach the screen edges without your hand leaving the picture.
-- Make a **fist** to left click. It clicks once per fist; open your hand and close it again to click again.
-- Movement is smoothed, so the cursor glides instead of jittering. A slow hand gives fine control, a fast hand crosses the screen.
-- Mouse control works whichever window is focused. Arrow keys and space still go to the focused window, so click the video or slides you want to control first.
+فيه كمان اختبار من الآخر للآخر (`tests/test_app_loop.py`) بيشغّل `hand_control.main()` نفسه ويتأكد إن كل حركة بتوصل للموس والكيبورد بالشكل الصح.
 
-## Settings
+## فيديو الديمو
 
-At the top of `hand_control.py`:
+`demo/make_demo.py` بيسجّل فيديو للتطبيق وهو شغال. نفس الاختبارات: التطبيق الحقيقي، وإدخال الإيد متحاكي.
 
-| Setting | Meaning |
-|---|---|
-| `PINCH_THRESHOLD` | How close thumb and index must be to count as a pinch |
-| `STABLE_FRAMES` | Frames a gesture must hold before it triggers |
-| `VOLUME_INTERVAL` | Seconds between volume steps while holding |
-| `ARROW_INTERVAL` | Seconds between arrow presses while holding |
-| `FOLDED_RATIO` | How folded a finger must be to count as closed (keeps a fist from reading as a pinch) |
-| `MOUSE_MARGIN` | How much of the camera frame edge is ignored when steering the cursor. Lower it if your hand cannot reach the screen corners |
-| `MOUSE_SMOOTHING` | 0 to 1. Higher follows the hand faster, lower is smoother and slower |
-| `CLICK_COOLDOWN` | Seconds before a second click can fire |
+```bash
+python demo/make_demo.py --out demo/hand-control-demo.mp4
+```
 
-## Build the .exe yourself
+## بناء الـ exe
 
 ```bash
 pip install pyinstaller
 python -m PyInstaller --onefile --name HandControl --collect-all mediapipe hand_control.py
 ```
 
-The result is in `dist/HandControl.exe`. It is large (around 250 MB) because MediaPipe is bundled inside it.
+النتيجة في `dist/HandControl.exe`، حجمها حوالي 250 ميجا لأن MediaPipe كلها جواها.
 
-## Notes
+فيه كمان GitHub Actions بيبني الـ exe ويرفعه على Releases أوتوماتيك لما تدفع تاج زي `v1.1`، فمش محتاج ويندوز عشان تعمل نسخة.
 
-- Volume keys work on Windows. On macOS, pyautogui cannot press volume keys, so the thumbs up and thumbs down gestures do nothing there.
-- Close other apps that use the camera (Zoom, browser tabs) before running.
-- Arrow keys and Space go to the window that has focus. Click on the video or slides you want to control, and keep the camera window visible beside it.
+## مشاكل شائعة
 
-## License
+| المشكلة | الحل |
+|---|---|
+| "مش لاقي الكاميرا" | اقفل زوم وأي تاب بيستخدم الكاميرا، أو غيّر `camera_index` في الإعدادات |
+| الكاميرا فتحت بس مفيش صورة | نفس الحل: الكاميرا مستخدمة في برنامج تاني |
+| `pip install` فشل | إنت على بايثون 3.13+؛ استخدم 3.12 |
+| المؤشر بيرعش | قلّل `mouse_smoothing` لـ 0.2 أو 0.15 |
+| المؤشر مش بيوصل لطرف الشاشة | قلّل `mouse_margin` لـ 0.1 |
+| الحركة مش بتتنفذ | قرّب إيدك من الكاميرا أو زوّد الإضاءة، وبص على `pinch` في الشاشة |
 
-MIT
+## الترخيص
+
+MIT.

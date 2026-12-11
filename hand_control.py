@@ -1,267 +1,256 @@
+#!/usr/bin/env python3
+"""Hand Control 2.0 - control your whole laptop with hand gestures.
+
+Run it, keep the small camera window visible, and use your hand:
+
+  open palm    move the cursor        fist         left click
+  pinch        drag and drop          two fingers  right click
+  three        double click           four fingers switch window
+  index up     scroll up              index down   scroll down
+  index right  right arrow            index left   left arrow
+  thumbs up    volume up              thumbs down  volume down
+  thumb right  next track             thumb left   previous track
+  index+pinky  play / pause           pinky        mute
+  L + thumb up zoom in                L + thumb down zoom out
+
+Keys in the camera window: space pauses and resumes control, g shows the
+gesture card, h hides the HUD, r reloads the settings file, q quits.
+
+Settings live in hand_control_config.json next to this file (created on the
+first run), so thresholds can be tuned without editing code.
 """
-Hand Control: control your laptop with hand gestures using only the webcam.
 
-Gestures:
-  Thumbs up            -> Volume up   (repeats while held)
-  Thumbs down          -> Volume down (repeats while held)
-  Point right (index)  -> Right arrow
-  Point left (index)   -> Left arrow
-  Pinch thumb + index  -> Space bar   (one press per pinch)
-  Open palm            -> Move the mouse cursor
-  Closed fist          -> Left click  (one click per fist)
+from __future__ import annotations
 
-IMPORTANT: arrow keys and space are sent to whichever window has focus.
-Click on the window you want to control (video, slides, ...) so it has
-focus, and keep the camera window visible beside it. The mouse cursor and
-clicks go to the whole screen, so they work whichever window is focused.
-
-Press 'q' in the preview window, or close that window, to quit.
-"""
-
-import math
+import argparse
+import sys
 import time
+import traceback
+from pathlib import Path
 
-import cv2
-import mediapipe as mp
-import pyautogui
+from hc import config as config_module
+from hc import i18n
+from hc.actions import ActionController, PyAutoGuiBackend
+from hc.engine import GestureEngine
+from hc.gestures import GESTURES, detect, palm_point
+from hc.hud import Hud
 
-pyautogui.PAUSE = 0
-pyautogui.FAILSAFE = False
+WINDOW_NAME = "Hand Control 2.0"
+LOG_NAME = "hand_control.log"
 
-# ---------- Settings ----------
-CAMERA_INDEX = 0
-STABLE_FRAMES = 3          # frames a gesture must stay the same before it counts
-VOLUME_INTERVAL = 0.12     # seconds between volume steps while holding
-ARROW_INTERVAL = 0.6       # seconds between arrow presses while holding
-PINCH_THRESHOLD = 0.35     # thumb-index distance relative to hand size
-POINT_MIN_LENGTH = 0.5     # index length (relative to hand size) to count as pointing
-FOLDED_RATIO = 0.9         # finger tip this close to the wrist (x middle joint) = folded
-MOUSE_MARGIN = 0.15        # frame edge ignored when mapping the hand to the screen
-MOUSE_SMOOTHING = 0.35     # 0..1: higher follows the hand faster, lower is smoother
-CLICK_COOLDOWN = 0.35      # seconds before another click can fire
-# ------------------------------
-
-WINDOW_NAME = "Hand Control (press q to quit)"
-
-mp_hands = mp.solutions.hands
-mp_draw = mp.solutions.drawing_utils
+KEY_CODES = {"space": 32, "q": ord("q"), "h": ord("h"), "r": ord("r"),
+             "g": ord("g")}
 
 
-def detect_gesture(lm, w, h):
-    """Return (gesture, pinch_ratio). Uses pixel coordinates so horizontal
-    and vertical distances are measured equally."""
-
-    def pt(i):
-        return lm[i].x * w, lm[i].y * h
-
-    def d(a, b):
-        ax, ay = pt(a)
-        bx, by = pt(b)
-        return math.hypot(ax - bx, ay - by)
-
-    size = d(0, 9)  # wrist -> middle finger base = hand size
-    if size == 0:
-        return None, 0.0
-
-    def extended(tip, pip):
-        return d(0, tip) > d(0, pip) * 1.15
-
-    index = extended(8, 6)
-    middle = extended(12, 10)
-    ring = extended(16, 14)
-    pinky = extended(20, 18)
-    others_curled = not (middle or ring or pinky)
-    # An index folded into the palm (a fist) is never a pinch, and a pinch is
-    # never a fist. Comparing the tip to its middle joint keeps them apart.
-    index_folded = d(0, 8) <= d(0, 6) * FOLDED_RATIO
-
-    pinch_ratio = d(4, 8) / size
-
-    # 1) Pinch (thumb tip close to index tip, index reaching out not folded in)
-    if pinch_ratio < PINCH_THRESHOLD and not index_folded:
-        return "pinch", pinch_ratio
-
-    # 2) Thumbs up / down
-    if not index and others_curled:
-        tx, ty = pt(4)
-        bx, by = pt(2)
-        dx, dy = tx - bx, ty - by
-        if abs(dy) > abs(dx) and abs(dy) / size > 0.5:
-            return ("thumb_up" if dy < 0 else "thumb_down"), pinch_ratio
-
-    # 3) Pointing left / right
-    if index and others_curled:
-        tx, ty = pt(8)
-        bx, by = pt(5)
-        dx, dy = tx - bx, ty - by
-        if abs(dx) > abs(dy) and abs(dx) / size > POINT_MIN_LENGTH:
-            return ("point_right" if dx > 0 else "point_left"), pinch_ratio
-
-    # 4) Open palm -> the mouse follows this hand
-    if index and middle and ring and pinky:
-        return "palm", pinch_ratio
-
-    # 5) Closed fist -> click
-    if index_folded and others_curled:
-        return "fist", pinch_ratio
-
-    return None, pinch_ratio
+def log_line(text: str) -> None:
+    """Append to hand_control.log so a user can send it back when something fails."""
+    try:
+        with open(LOG_NAME, "a", encoding="utf-8") as handle:
+            handle.write(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] {text}\n")
+    except OSError:
+        pass
 
 
-def palm_point(lm, w, h):
-    """Middle finger base: a steady point in the middle of the hand."""
-    return lm[9].x * w, lm[9].y * h
+def print_gesture_map() -> None:
+    print(f"{'gesture':<22}{'action':<28}arabic")
+    print("-" * 92)
+    for gesture in GESTURES:
+        print(f"{gesture.label_en.split(' - ')[0]:<22}"
+              f"{gesture.label_en.split(' - ')[-1]:<28}{gesture.label_ar}")
 
 
-def map_to_screen(px, py, w, h, screen_w, screen_h):
-    """Map a point in the camera frame to a point on the screen.
+def show_message(cv2, title: str, lines: list[str], seconds: float = 4.0) -> None:
+    """Show a short message in a window (English text only: cv2 cannot draw Arabic)."""
+    try:
+        import numpy as np
 
-    The outer MOUSE_MARGIN of the frame is ignored so the cursor can reach the
-    screen edges without the hand leaving the picture."""
-
-    span = 1.0 - 2.0 * MOUSE_MARGIN
-    nx = (px / w - MOUSE_MARGIN) / span
-    ny = (py / h - MOUSE_MARGIN) / span
-    nx = min(max(nx, 0.0), 1.0)
-    ny = min(max(ny, 0.0), 1.0)
-    return nx * (screen_w - 1), ny * (screen_h - 1)
-
-
-LABELS = {
-    "pinch": "Space",
-    "thumb_up": "Volume Up",
-    "thumb_down": "Volume Down",
-    "point_right": "Right Arrow",
-    "point_left": "Left Arrow",
-    "palm": "Mouse",
-    "fist": "Click",
-}
+        frame = np.zeros((220, 640, 3), dtype=np.uint8)
+        for index, line in enumerate(lines):
+            cv2.putText(frame, line, (24, 60 + index * 34), cv2.FONT_HERSHEY_SIMPLEX,
+                        0.62, (240, 240, 240), 2, cv2.LINE_AA)
+        cv2.imshow(title, frame)
+        deadline = time.time() + seconds
+        while time.time() < deadline:
+            if cv2.waitKey(50) & 0xFF in (ord("q"), 27):
+                break
+        cv2.destroyAllWindows()
+    except Exception:  # a broken display must never hide the console message
+        pass
 
 
-def main():
-    cap = cv2.VideoCapture(CAMERA_INDEX)
-    if not cap.isOpened():
-        print("Could not open the webcam.")
-        return
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(description="Control your laptop with hand gestures.")
+    parser.add_argument("--config", help="path to a settings JSON file")
+    parser.add_argument("--camera", type=int, help="camera index (overrides the settings file)")
+    parser.add_argument("--no-hud", action="store_true", help="start with the HUD hidden")
+    parser.add_argument("--list-gestures", action="store_true",
+                        help="print the gesture map and exit")
+    parser.add_argument("--version", action="store_true", help="print the version and exit")
+    return parser.parse_args(argv)
 
-    screen_w, screen_h = pyautogui.size()
 
-    last_candidate = None
-    stable_count = 0
-    active = None
-    last_fire = 0.0
-    pinch_latched = False
-    click_latched = False
-    last_click = 0.0
-    last_sent = ""
-    last_sent_time = 0.0
-    smooth_x = None
-    smooth_y = None
+def main(argv=None) -> int:
+    args = parse_args(argv)
 
-    def send(key):
-        nonlocal last_sent, last_sent_time
-        pyautogui.press(key)
-        last_sent = key
-        last_sent_time = time.time()
+    if args.version:
+        from hc import __version__
+
+        print(f"Hand Control {__version__}")
+        return 0
+    if args.list_gestures:
+        print_gesture_map()
+        return 0
+
+    settings, config_path, notes = config_module.load(args.config)
+    if args.camera is not None:
+        settings["camera_index"] = args.camera
+    if args.no_hud:
+        settings["hud"] = False
+
+    language = str(settings.get("language", "both"))
+    for note in notes:
+        print(note)
+        log_line(note)
 
     try:
-        with mp_hands.Hands(
-            max_num_hands=1,
-            min_detection_confidence=0.7,
-            min_tracking_confidence=0.6,
-        ) as hands:
-            while True:
-                ok, frame = cap.read()
-                if not ok:
-                    break
+        import cv2
+        import mediapipe as mp
+    except ImportError as exc:
+        message = i18n.bilingual("missing_dependency", module=exc.name)
+        print(message)
+        log_line(message)
+        return 2
 
-                frame = cv2.flip(frame, 1)
-                h, w = frame.shape[:2]
+    # ---- camera -----------------------------------------------------------
+    camera_index = int(settings.get("camera_index", 0))
+    capture = cv2.VideoCapture(camera_index)
+    if not capture.isOpened():
+        message = i18n.bilingual("camera_error", index=camera_index)
+        print(message)
+        log_line(message)
+        show_message(cv2, WINDOW_NAME, [
+            i18n.msg("en", "camera_error_short"),
+            "",
+            f"camera index: {camera_index}",
+            "close Zoom / browser tabs using the camera",
+            "or change camera_index in hand_control_config.json",
+        ])
+        return 1
+
+    backend = PyAutoGuiBackend()
+    controller = ActionController(backend, settings)
+    engine = GestureEngine(controller, settings)
+    hud = Hud(settings)
+
+    mp_hands = mp.solutions.hands
+    mp_draw = mp.solutions.drawing_utils
+
+    print(f"Hand Control 2.0 - settings: {config_path}")
+    print(i18n.for_language(language, "help_footer"))
+    log_line(f"started with settings {config_path}")
+
+    first_frame = True
+    running = True
+    try:
+        with mp_hands.Hands(max_num_hands=1, min_detection_confidence=0.7,
+                            min_tracking_confidence=0.6) as hands:
+            while running:
+                ok, frame = capture.read()
+                if not ok:
+                    message = i18n.bilingual("camera_busy")
+                    print(message)
+                    log_line(message)
+                    show_message(cv2, WINDOW_NAME, [
+                        i18n.msg("en", "camera_busy"),
+                    ])
+                    break
+                if first_frame:
+                    first_frame = False
+                    frame_height, frame_width = frame.shape[:2]
+                    log_line(f"camera {camera_index} gave {frame_width}x{frame_height} frames")
+
+                if settings.get("mirror", True):
+                    frame = cv2.flip(frame, 1)
+                height, width = frame.shape[:2]
                 rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
                 result = hands.process(rgb)
 
-                candidate = None
-                pinch_ratio = 0.0
+                detection = None
                 palm_xy = None
                 if result.multi_hand_landmarks:
                     hand = result.multi_hand_landmarks[0]
                     mp_draw.draw_landmarks(frame, hand, mp_hands.HAND_CONNECTIONS)
-                    candidate, pinch_ratio = detect_gesture(hand.landmark, w, h)
-                    palm_xy = palm_point(hand.landmark, w, h)
+                    detection = detect(hand.landmark, width, height, settings)
+                    palm_xy = palm_point(hand.landmark, width, height)
 
-                if candidate == last_candidate:
-                    stable_count += 1
-                else:
-                    # The gesture changed: stop the old one straight away so it
-                    # cannot keep firing while the new one is being confirmed.
-                    last_candidate = candidate
-                    stable_count = 1
-                    active = None
-                    last_fire = 0.0
-
-                if stable_count >= STABLE_FRAMES:
-                    active = candidate
-
-                if active != "pinch":
-                    pinch_latched = False
-                if active != "fist":
-                    click_latched = False
+                outcome = engine.update(
+                    detection.name if detection else None,
+                    palm_xy, width, height,
+                )
+                for _action, label in outcome.fired:
+                    hud.flash()
+                    print(f"  {label}")
 
                 now = time.time()
-                if active == "pinch":
-                    if not pinch_latched:
-                        send("space")
-                        pinch_latched = True
-                elif active in ("thumb_up", "thumb_down"):
-                    if now - last_fire >= VOLUME_INTERVAL:
-                        send("volumeup" if active == "thumb_up" else "volumedown")
-                        last_fire = now
-                elif active in ("point_right", "point_left"):
-                    if now - last_fire >= ARROW_INTERVAL:
-                        send("right" if active == "point_right" else "left")
-                        last_fire = now
-                elif active == "palm" and palm_xy is not None:
-                    target_x, target_y = map_to_screen(
-                        palm_xy[0], palm_xy[1], w, h, screen_w, screen_h
-                    )
-                    if smooth_x is None:
-                        # Start from the cursor's real position so the first
-                        # move glides instead of jumping across the screen.
-                        current = pyautogui.position()
-                        smooth_x, smooth_y = current[0], current[1]
-                    smooth_x += (target_x - smooth_x) * MOUSE_SMOOTHING
-                    smooth_y += (target_y - smooth_y) * MOUSE_SMOOTHING
-                    pyautogui.moveTo(int(round(smooth_x)), int(round(smooth_y)))
-                elif active == "fist":
-                    if not click_latched and now - last_click >= CLICK_COOLDOWN:
-                        pyautogui.click()
-                        click_latched = True
-                        last_click = now
-                else:
-                    smooth_x = None
-                    smooth_y = None
-
-                cv2.putText(frame, LABELS.get(active, "No gesture"), (20, 40),
-                            cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
-                cv2.putText(frame, f"pinch ratio: {pinch_ratio:.2f}", (20, 75),
-                            cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 0), 1)
-                if now - last_sent_time < 1.0:
-                    cv2.putText(frame, f"sent: {last_sent}", (20, 105),
-                                cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 200, 255), 2)
+                hud.draw(frame, outcome, detection, now, dragging=outcome.dragging)
                 cv2.imshow(WINDOW_NAME, frame)
 
-                if cv2.waitKey(1) & 0xFF == ord("q"):
-                    break
+                key = cv2.waitKey(1) & 0xFF
+                if key == 255:
+                    pass
+                elif key == KEY_CODES[settings.get("hotkeys", {}).get("quit", "q")]:
+                    running = False
+                elif key == KEY_CODES[settings.get("hotkeys", {}).get("toggle", "space")]:
+                    paused = engine.toggle_pause()
+                    message = i18n.for_language(language, "paused" if paused else "resumed")
+                    print(message)
+                    log_line(message)
+                elif key == KEY_CODES[settings.get("hotkeys", {}).get("hud", "h")]:
+                    hud.enabled = not hud.enabled
+                elif key == KEY_CODES[settings.get("hotkeys", {}).get("help", "g")]:
+                    hud.toggle_help()
+                elif key == KEY_CODES[settings.get("hotkeys", {}).get("reload", "r")]:
+                    settings, config_path, notes = config_module.load(args.config)
+                    if args.camera is not None:
+                        settings["camera_index"] = args.camera
+                    if args.no_hud:
+                        settings["hud"] = False
+                    engine.settings = settings
+                    engine.controller.settings = settings
+                    hud.settings = settings
+                    hud.enabled = bool(settings.get("hud", True))
+                    engine.reset()
+                    message = i18n.for_language(language, "config_reloaded", path=config_path)
+                    print(message)
+                    log_line(message)
+                    for note in notes:
+                        print(note)
+
                 try:
                     if cv2.getWindowProperty(WINDOW_NAME, cv2.WND_PROP_VISIBLE) < 1:
-                        break
+                        running = False
                 except cv2.error:
-                    # The window is gone (closed with the X button).
-                    break
+                    running = False
+    except KeyboardInterrupt:
+        pass
+    except Exception:
+        details = traceback.format_exc()
+        print(details)
+        log_line("crashed:\n" + details)
+        raise
     finally:
-        cap.release()
+        if engine.dragging:
+            try:
+                controller.fire("drag_end")
+            except Exception:
+                pass
+        capture.release()
         cv2.destroyAllWindows()
+        message = i18n.for_language(language, "quit")
+        print(message)
+        log_line("stopped")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

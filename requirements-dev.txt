@@ -1,0 +1,5 @@
+# Test-only dependencies (the app itself does not need these).
+# The tests run the real app loop with a scripted camera, so they need OpenCV
+# and numpy but not mediapipe or pyautogui.
+opencv-python-headless
+numpy
