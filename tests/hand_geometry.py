@@ -49,6 +49,7 @@ THUMB_DIRECTIONS = {
 POSES: dict[str, tuple[tuple[str, ...], str, float]] = {
     "palm": (ORDER, "out", 0.0),
     "fist": ((), "tuck", 0.0),
+    "fist_rest": ((), "rest", 0.0),
     "pinch": (("index",), "pinch", 0.0),
     "two_fingers": (("index", "middle"), "tuck", 0.0),
     "three_fingers": (("index", "middle", "ring"), "tuck", 0.0),
@@ -130,6 +131,15 @@ def local_points(pose: str) -> list[tuple[float, float]]:
             (THUMB_CMC[0] - 0.06, THUMB_CMC[1] - 0.08),
             (-0.30, -0.55),
             (-0.15, -0.80),
+        ])
+    elif thumb == "rest":
+        # The thumb lying along the outside of the closed fingers, which is how
+        # most people make a fist without thinking about where the thumb goes.
+        points.extend([
+            THUMB_CMC,
+            (-0.34, -0.42),
+            (-0.32, -0.60),
+            (-0.28, -0.74),
         ])
     else:
         direction = _unit(*THUMB_DIRECTIONS[thumb])
