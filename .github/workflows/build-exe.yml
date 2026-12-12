@@ -44,7 +44,8 @@ jobs:
           pip install -r requirements.txt
           pip install pyinstaller
       - name: Build the exe
-        run: python -m PyInstaller --onefile --name HandControl --collect-all mediapipe hand_control.py
+        run: |
+          python -m PyInstaller --onefile --name HandControl --version-file version_info.txt --collect-all mediapipe hand_control.py
       - name: Keep the exe as a build artifact
         uses: actions/upload-artifact@v4
         with:
