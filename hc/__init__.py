@@ -6,4 +6,4 @@ from .gestures import GESTURES, BY_NAME, Detection, detect
 
 __all__ = ["DEFAULTS", "load", "save", "GestureEngine", "GESTURES", "BY_NAME",
            "Detection", "detect"]
-__version__ = "2.0.0"
+__version__ = "2.1.0"
