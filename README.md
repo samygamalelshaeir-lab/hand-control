@@ -77,13 +77,11 @@
 > شغال، ويندوز ممكن يمنعه خالص من غير زرار "Run anyway". متغيّرش إعدادات حماية جهازك
 > عشان تشغّل برنامج من حد مش عارفه.
 
-رقم النسخة في الكود هو نفسه رقم التاج: النسخة اللي في الريبو دلوقتي `2.1.0`، وهتتنشر
-بتاج `v2.1.0`. آخر نسخة منزّلة للعامة لحد دلوقتي هي `v1.1`، والكود اللي جواها بيقول
-`2.0.0`، وده اللي بيخلي الأرقام متلغبطة، فمن هنا ورايح التاج = رقم النسخة.
+لو واجهت مشكلة أو عندك اقتراح بخصوص HandControl، [ابعته من هنا](https://docs.google.com/forms/d/e/1FAIpQLSf7bWw6qCifxYrxS0K8TeBLzXC0WVGrAMlNnhzqg4tCthkkvA/viewform?usp=header).
 
 ### التحقق من الملف (SHA-256)
 
-بصمة ملف `HandControl.exe` في النسخة v1.1 (آخر نسخة منزّلة، وكودها 2.0.0):
+بصمة ملف `HandControl.exe` في النسخة v1.1 (كودها 2.0.0):
 
 ```
 bff661f2c7392c0cb5957aa80a01e8cd35a0d58aad88d0673ec0d2d12184cfb3
@@ -246,6 +244,8 @@ may block it outright.
 **Run it:** Python 3.9 to 3.12, `pip install -r requirements.txt`, then
 `python hand_control.py`. Download page:
 <https://github.com/samygamalelshaeir-lab/hand-control/releases/latest>
+
+[Report a problem or suggest an improvement for HandControl](https://docs.google.com/forms/d/e/1FAIpQLSf7bWw6qCifxYrxS0K8TeBLzXC0WVGrAMlNnhzqg4tCthkkvA/viewform?usp=header).
 
 **Contact:** open an issue here, or reach me on GitHub at
 [@samygamalelshaeir-lab](https://github.com/samygamalelshaeir-lab). I am looking for an
