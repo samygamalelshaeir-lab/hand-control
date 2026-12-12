@@ -31,6 +31,7 @@ DEFAULTS: dict = {
     "extended_ratio": 1.08,      # tip this far from the wrist (vs its PIP joint) = extended
     "thumb_extended_ratio": 0.42,  # thumb tip distance from the palm centre / hand size
     "thumb_tucked_ratio": 0.32,    # thumb this close to the palm centre = tucked in
+    "thumb_out_ratio": 1.8,       # thumb this far past the knuckles = a thumb gesture, not a fist
     "thumb_min_length": 0.30,      # thumb length (of hand size) to read its direction
 
     # --- cursor ---
