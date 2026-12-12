@@ -30,6 +30,8 @@
 
 ## 4) لو حصلت مشكلة
 
+لو واجهت مشكلة أو عندك اقتراح بخصوص HandControl، [ابعته من هنا](https://docs.google.com/forms/d/e/1FAIpQLSf7bWw6qCifxYrxS0K8TeBLzXC0WVGrAMlNnhzqg4tCthkkvA/viewform?usp=header).
+
 | المشكلة | الحل |
 |---|---|
 | "مش لاقي الكاميرا" | اقفل زوم / تيمز / أي تاب بيستخدم الكاميرا، وبعدين شغّل البرنامج تاني |
