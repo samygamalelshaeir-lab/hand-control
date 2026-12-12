@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hand Control 2.0 - control your whole laptop with hand gestures.
+"""Hand Control 2.1 - control your whole laptop with hand gestures.
 
 Run it, keep the small camera window visible, and use your hand:
 
@@ -28,14 +28,14 @@ import time
 import traceback
 from pathlib import Path
 
-from hc import config as config_module
+from hc import __version__, config as config_module
 from hc import i18n
 from hc.actions import ActionController, PyAutoGuiBackend
 from hc.engine import GestureEngine
 from hc.gestures import GESTURES, detect, palm_point
 from hc.hud import Hud
 
-WINDOW_NAME = "Hand Control 2.0"
+WINDOW_NAME = f"Hand Control {__version__}"
 LOG_NAME = "hand_control.log"
 
 KEY_CODES = {"space": 32, "q": ord("q"), "h": ord("h"), "r": ord("r"),
@@ -93,8 +93,6 @@ def main(argv=None) -> int:
     args = parse_args(argv)
 
     if args.version:
-        from hc import __version__
-
         print(f"Hand Control {__version__}")
         return 0
     if args.list_gestures:
@@ -145,7 +143,7 @@ def main(argv=None) -> int:
     mp_hands = mp.solutions.hands
     mp_draw = mp.solutions.drawing_utils
 
-    print(f"Hand Control 2.0 - settings: {config_path}")
+    print(f"Hand Control {__version__} - settings: {config_path}")
     print(i18n.for_language(language, "help_footer"))
     log_line(f"started with settings {config_path}")
 

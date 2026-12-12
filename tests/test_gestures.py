@@ -5,16 +5,19 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from hc.config import DEFAULTS
 from hc.gestures import detect, map_to_screen, palm_point
 from tests.hand_geometry import POSES, landmarks
+from tests.real_landmarks import SAMPLES
 
 EXPECTED = {
     "palm": "palm",
     "fist": "fist",
+    "fist_rest": "fist",
     "pinch": "pinch",
     "two_fingers": "two_fingers",
     "three_fingers": "three_fingers",
@@ -94,6 +97,35 @@ def test_a_fist_is_never_a_pinch():
     for seed in range(5):
         result = detect(landmarks("fist", jitter=0.02, seed=seed), 640, 480, DEFAULTS)
         assert result.name == "fist", f"fist read as {result.name}"
+
+
+def test_a_fist_with_the_thumb_resting_outside_still_clicks():
+    """A closed hand is a left click wherever the thumb happens to rest."""
+    for seed in range(5):
+        result = detect(landmarks("fist_rest", jitter=0.012, seed=seed), 640, 480, DEFAULTS)
+        assert result.name == "fist", f"a fist with the thumb alongside read as {result.name}"
+
+
+def test_a_thumb_gesture_needs_the_thumb_past_the_knuckles():
+    """The same closed hand is a click with the thumb on it and a thumb gesture
+    with the thumb held out, so the four thumb gestures keep working."""
+    assert name_for("fist_rest") == "fist"
+    for pose in ("thumb_up", "thumb_down", "thumb_left", "thumb_right"):
+        assert name_for(pose) == pose, f"{pose} read as {name_for(pose)}"
+
+
+def test_real_photograph_landmarks():
+    """Landmarks from real photos, in both orientations: the app mirrors frames."""
+    problems = []
+    for sample in SAMPLES:
+        for mirrored in (False, True):
+            points = [SimpleNamespace(x=(1.0 - x if mirrored else x), y=y, z=0.0)
+                      for x, y in sample.points]
+            found = detect(points, sample.width, sample.height, DEFAULTS).name
+            if found != sample.expected:
+                problems.append(f"{sample.photo} (mirrored={mirrored}): "
+                                f"expected {sample.expected}, got {found}")
+    assert not problems, "; ".join(problems)
 
 
 def test_palm_point_is_the_middle_knuckle():

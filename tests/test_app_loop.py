@@ -123,3 +123,26 @@ def test_repeat_gestures_repeat_but_not_too_fast():
     assert 6 <= volume <= 12, f"{volume} volume steps in a second"
     assert 6 <= scroll <= 15, f"{scroll} scroll steps in a second"
     assert 2 <= zoom <= 6, f"{zoom} zoom steps in a second"
+
+
+def test_a_fist_with_the_thumb_outside_clicks_in_the_real_loop():
+    """The everyday fist, thumb resting along the fingers, must click.
+
+    The synthetic fist in hand_geometry.py tucks the thumb across the palm,
+    which hid a real bug: a fist with the thumb alongside was read as a thumb
+    gesture and fired a media key instead of a click.
+    """
+    scenario = Scenario([Segment(None, 4), Segment("fist_rest", 12), Segment(None, 4)])
+    backend = RecordingBackend()
+    harness = AppHarness(scenario, backend)
+    with tempfile.TemporaryDirectory() as folder:
+        previous = os.getcwd()
+        os.chdir(folder)
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                code = harness.run(Path(folder) / "settings.json")
+        finally:
+            os.chdir(previous)
+    assert code == 0, f"the app exited with {code}"
+    actions = backend.actions()
+    assert actions == [("click", "left")], f"a fist with the thumb outside sent {actions}"

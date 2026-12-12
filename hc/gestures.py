@@ -91,6 +91,7 @@ class Detection:
     extended: dict[str, bool]
     thumb_extended: bool
     thumb_distance: float
+    thumb_outside: bool
     thumb_direction: Optional[str]
     index_direction: Optional[str]
 
@@ -125,7 +126,7 @@ def detect(landmarks: Sequence, width: int, height: int, settings: dict) -> Dete
 
     wrist = pt(WRIST)
     size = _dist(wrist, pt(MIDDLE_MCP))
-    empty = Detection(None, 0.0, {}, False, 0.0, None, None)
+    empty = Detection(None, 0.0, {}, False, 0.0, False, None, None)
     if size <= 0:
         return empty
 
@@ -152,6 +153,13 @@ def detect(landmarks: Sequence, width: int, height: int, settings: dict) -> Dete
     thumb_distance = _dist(thumb_tip, palm_center) / size
     thumb_extended = thumb_distance > thumb_ratio
     thumb_tucked = thumb_distance < float(settings.get("thumb_tucked_ratio", 0.32))
+    # A thumb lying against the closed fingers stays inside the knuckles. A thumb
+    # held out for thumbs up / down / left / right reaches well past them. This is
+    # what tells a fist with a resting thumb apart from a thumb gesture, and it
+    # does not care which way round the hand is or how big it is.
+    knuckle_distance = _dist(pt(INDEX_MCP), palm_center) / size
+    thumb_outside = (knuckle_distance > 0 and thumb_distance >
+                     knuckle_distance * float(settings.get("thumb_out_ratio", 1.8)))
     thumb_vector = (thumb_tip[0] - thumb_base[0], thumb_tip[1] - thumb_base[1])
     thumb_direction = _direction(
         thumb_vector[0], thumb_vector[1],
@@ -164,7 +172,7 @@ def detect(landmarks: Sequence, width: int, height: int, settings: dict) -> Dete
     pinch_ratio = _dist(thumb_tip, pt(INDEX_TIP)) / size
 
     result = Detection(None, pinch_ratio, extended, thumb_extended, thumb_distance,
-                       thumb_direction, index_direction)
+                       thumb_outside, thumb_direction, index_direction)
 
     def only(*wanted: str) -> bool:
         return all(extended[f] == (f in wanted) for f in FINGERS)
@@ -224,8 +232,11 @@ def detect(landmarks: Sequence, width: int, height: int, settings: dict) -> Dete
         result.name = "pinky"
         return result
 
-    # 9) No fingers, thumb out: volume and track control by thumb direction.
-    if only() and thumb_extended:
+    # 9) No fingers and the thumb held out past the knuckles: volume and track
+    #    control by thumb direction. A closed hand whose thumb only rests against
+    #    the fingers falls through to the fist below, because that is the hand
+    #    everyone makes when they mean to click.
+    if only() and thumb_extended and thumb_outside:
         result.name = {
             "up": "thumb_up",
             "down": "thumb_down",
