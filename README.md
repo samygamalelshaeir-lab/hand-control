@@ -1,144 +1,155 @@
 # Hand Control
 
-أنا سامي، طالب علوم حاسب. البرنامج ده بيخلي الكاميرا تشوف إيدك وتحوّل حركتها لماوس
-وكيبورد، فتقدر تتحكم في اللاب من غير ما تلمسه.
+I am Samy, a computer science student. This program points the camera at your hand
+and turns its movement into a mouse and a keyboard, so you can drive the laptop
+without touching it.
 
-مجاني ومفتوح المصدر (MIT)، مفيش API مدفوع، ومفيش حساب ولا تسجيل. شغّال على ويندوز،
-وبايثون 3.9 لـ 3.12 على ماك ولينكس كمان.
+Free and open source (MIT). No paid API, no account, no sign up. It runs on Windows,
+and on Python 3.9 to 3.12 on macOS and Linux too.
 
-## ليه عملته
+## Why I built it
 
-كنت عايز أعرف الكاميرا تقدر تفهم إيد الإنسان قد إيه من غير أي جهاز زيادة. الفكرة بدأت
-بتجربة صغيرة على MediaPipe، وبعدين بقيت تطبيق كامل: عشرين حركة، وإعدادات من ملف،
-ونافذة بتوريك إيدك وهي شغالة.
+I wanted to know how much a plain camera could understand about a human hand with no
+extra hardware. It started as a small MediaPipe experiment and turned into a full
+app: twenty gestures, settings in a file, and a window that shows your hand while it
+works.
 
-ولأني بستخدمه بنفسي، عملته يفتح على طول: من غير نت، من غير حساب، ومن غير أي خطوات
-إعداد.
+I use it myself, so I made it open and work straight away: no internet, no account,
+no setup steps.
 
-![نافذة البرنامج](docs/shots/hand-control.png)
+![The app window](docs/shots/hand-control.png)
 
-الكلام على الشاشة إنجليزي قصير، لأن OpenCV مبيعرفش يرسم حروف عربية. الرسائل في
-الكونسول عربي وإنجليزي (بتظبطها من `language` في الإعدادات).
+The on-screen labels are short English words, because OpenCV cannot draw Arabic
+letters. Console messages come in Arabic and English (set `language` in the config).
 
-## الحركات (20 حركة)
+## The gestures (20)
 
-| الحركة | اللي بتعمله |
+| Gesture | What it does |
 |---|---|
-| 🖐 كف مفتوح | تحريك المؤشر (المؤشر بيمشي مع إيدك) |
-| ✊ قبضة | كليك شمال |
-| ✌️ صبعين (سبابة ووسطى) | كليك يمين |
-| 🤟 تلات صوابع | دبل كليك |
-| 🤏 قرصة (إبهام + سبابة) | امسك واسحب، ولما تسيب القرصة تفصل (سحب وإفلات) |
-| ☝️ صبع واحد لفوق | سكرول فوق (بيكرر طول ما إنت ماسك) |
-| ☝️ صبع واحد لتحت | سكرول تحت |
-| ☝️ صبع واحد لليمين | سهم يمين |
-| ☝️ صبع واحد للشمال | سهم شمال |
-| ☝️☝️☝️ تلات صوابع للشمال | رجوع (alt+left) |
-| ☝️☝️☝️ تلات صوابع لليمين | تقدّم (alt+right) |
-| 🖖 أربع صوابع والإبهام مطوي جوه الكف | تبديل النوافذ (alt+tab) |
-| 👍 إبهام لفوق | صوت أعلى |
-| 👎 إبهام لتحت | صوت أوطى |
-| 🤙 إبهام لليمين | المقطع اللي بعده |
-| 🤙 إبهام للشمال | المقطع اللي قبله |
-| 🤘 سبابة + خنصر | تشغيل / إيقاف (play / pause) |
-| 🤫 خنصر بس | كتم الصوت (mute) |
-| 👆+👍 شكل L والإبهام لفوق | تكبير (zoom in) |
-| 👆+👎 شكل L والإبهام لتحت | تصغير (zoom out) |
+| 🖐 Open palm | Move the pointer (it follows your hand) |
+| ✊ Fist | Left click |
+| ✌️ Two fingers (index and middle) | Right click |
+| 🤟 Three fingers | Double click |
+| 🤏 Pinch (thumb and index) | Hold and drag, releasing the pinch drops it |
+| ☝️ One finger up | Scroll up (repeats while you hold it) |
+| ☝️ One finger down | Scroll down |
+| ☝️ One finger right | Arrow right |
+| ☝️ One finger left | Arrow left |
+| ☝️☝️☝️ Three fingers left | Back (alt+left) |
+| ☝️☝️☝️ Three fingers right | Forward (alt+right) |
+| 🖖 Four fingers with the thumb folded in | Switch windows (alt+tab) |
+| 👍 Thumb up | Volume up |
+| 👎 Thumb down | Volume down |
+| 🤙 Thumb right | Next track |
+| 🤙 Thumb left | Previous track |
+| 🤘 Index and little finger | Play / pause |
+| 🤫 Little finger only | Mute |
+| 👆+👍 L shape with the thumb up | Zoom in |
+| 👆+👎 L shape with the thumb down | Zoom out |
 
-الحركة لازم تفضل ثابتة كام فريم قبل ما تتنفذ، والحركة الواحدة بتتنفذ مرة واحدة بس مهما
-فضلت ماسكها. لو عايز تكررها، غيّر وضع إيدك وارجع لها تاني.
+A gesture has to hold steady for a few frames before it fires, and it fires once no
+matter how long you keep holding it. To repeat it, change your hand shape and come
+back to it.
 
-الكف المفتوح والإبهام مطوي جوه (أربع صوابع) = تبديل نوافذ، عشان كده سيب الإبهام بره لما
-تيجي تحرك المؤشر.
+Open palm with the thumb folded in (four fingers) means switch windows, so keep the
+thumb out when you move the pointer.
 
-القبضة كليك شمال مهما كان الإبهام فين: جنب الصوابع أو مطوي جوه الكف.
-إنما لو الإبهام مفرود لبره وبعيد عن الصوابع، دي حركة إبهام (صوت أو مقطع) مش كليك.
+A fist is a left click wherever the thumb is, beside the fingers or folded into the
+palm. A thumb extended away from the fingers is a thumb gesture (volume or track), not
+a click.
 
-## المفاتيح في نافذة الكاميرا
+## Keys in the camera window
 
-| المفتاح | الوظيفة |
+| Key | What it does |
 |---|---|
-| `مسافة` | إيقاف / تشغيل التحكم (الإيد بتتجاهل خالص) |
-| `g` | إظهار / إخفاء كارت الحركات |
-| `h` | إخفاء الشاشة (HUD) |
-| `r` | إعادة تحميل ملف الإعدادات |
-| `q` | خروج |
+| `Space` | Pause or resume control (the hand is ignored completely) |
+| `g` | Show or hide the gesture card |
+| `h` | Hide the on-screen display |
+| `r` | Reload the config file |
+| `q` | Quit |
 
-الكارت اللي فيه كل الحركات بيظهر لوحده أول 8 ثواني، فمش محتاج تحفظ حاجة قبل ما تبدأ.
+The card with every gesture shows by itself for the first 8 seconds, so you do not
+have to memorise anything before you start.
 
-## التحميل
+## Download
 
-1. افتح صفحة التنزيل: <https://github.com/samygamalelshaeir-lab/hand-control/releases/latest>
-2. نزّل `HandControl.exe` من خانة Assets.
-3. دوس عليه مرتين. أول تشغيل بياخد من 10 لـ 30 ثانية.
+1. Open the download page: <https://github.com/samygamalelshaeir-lab/hand-control/releases/latest>
+2. Download `HandControl.exe` from the Assets section.
+3. Double click it. The first run takes 10 to 30 seconds.
 
-> **قبل ما تشغّله:** الملف مش موقّع رقميًا، فـ SmartScreen ممكن يقول "Windows protected
-> your PC": دوس **More info** وبعدين **Run anyway**. على أجهزة فيها Smart App Control
-> شغال، ويندوز ممكن يمنعه خالص من غير زرار "Run anyway". متغيّرش إعدادات حماية جهازك
-> عشان تشغّل برنامج من حد مش عارفه.
+> **Before you run it:** the file is not code signed, so SmartScreen may say "Windows
+> protected your PC": click **More info** and then **Run anyway**. On machines with
+> Smart App Control on, Windows may block it outright with no "Run anyway" button.
+> Do not change your machine's protection settings to run a program from someone you
+> do not know.
 
-لو واجهت مشكلة أو عندك اقتراح بخصوص HandControl، [ابعته من هنا](https://docs.google.com/forms/d/e/1FAIpQLSf7bWw6qCifxYrxS0K8TeBLzXC0WVGrAMlNnhzqg4tCthkkvA/viewform?usp=header).
+If you hit a problem or have a suggestion about HandControl,
+[send it here](https://docs.google.com/forms/d/e/1FAIpQLSf7bWw6qCifxYrxS0K8TeBLzXC0WVGrAMlNnhzqg4tCthkkvA/viewform?usp=header).
 
-### التحقق من الملف (SHA-256)
+### Checking the file (SHA-256)
 
-بصمة ملف `HandControl.exe` في النسخة v1.1 (كودها 2.0.0):
+The SHA-256 of `HandControl.exe` in v1.1 (code 2.0.0):
 
 ```
 bff661f2c7392c0cb5957aa80a01e8cd35a0d58aad88d0673ec0d2d12184cfb3
 ```
 
-في PowerShell:
+In PowerShell:
 
 ```
 Get-FileHash .\HandControl.exe -Algorithm SHA256
 ```
 
-لازم تطلع نفس البصمة بالحرف.
+It has to match exactly.
 
-## الحدود، بصراحة
+## Limits, honestly
 
-- **الإضاءة والإيد قريبة**: الحركة مش بتتنفذ لو الإيد بعيدة عن الكاميرا أو الأوضة ضلمة.
-- **الحركة الواحدة بتتنفذ مرة واحدة** لحد ما تغيّر وضع إيدك، وده مقصود عشان ميعملش
-  كليك مية مرة بالغلط.
-- **القرصة هي اللي بتمسك وتسيب**، ولو الإبهام مطوي جوه الكف وانت بتحرك المؤشر، البرنامج
-  ممكن يحسبها تبديل نوافذ.
-- **حركات الإبهام محتاجة الإبهام مفرود**: لو الإبهام لازق في الصوابع، مش هتتعرف كصوت
-  أو مقطع. فرّد الإبهام لبره وبعيد عن إيدك وانت عامل الحركة.
-- **البرنامج بيحرك الماوس والكيبورد فعلاً**، فخلي بالك وانت بتجربه أول مرة، ومسافة
-  الإيقاف (`مسافة`) في متناولك.
-- **الملف كبير** (حوالي 231 ميجا) لأن MediaPipe كلها جواه، ومحتاج ويندوز 10 أو 11،
-  وبايثون 3.12 أو أقل لو هتشغّله من السورس (مش 3.13).
-- **الشاشة إنجليزي**: الأسماء اللي بتظهر جوه النافذة إنجليزي قصير، والعربي في الكونسول
-  بس، وده قيد في OpenCV نفسه مش اختيار.
-- **كاميرا واحدة** في نفس الوقت، ومش بيستخدم شاشات لمس.
+- **Light and a hand close enough:** a gesture does not fire if your hand is far from
+  the camera or the room is dark.
+- **One gesture fires once** until you change your hand shape, on purpose, so it does
+  not click a hundred times by accident.
+- **The pinch is what holds and drops**, and if the thumb is folded into the palm
+  while you move the pointer, the program may read it as switch windows.
+- **Thumb gestures need the thumb out:** if the thumb stays against the fingers it
+  will not be read as volume or track. Extend the thumb away from your hand while you
+  make the gesture.
+- **It really does move your mouse and keyboard**, so be careful the first time, and
+  keep the pause key (`Space`) within reach.
+- **The file is big** (about 231 MB) because MediaPipe travels inside it, and it needs
+  Windows 10 or 11, and Python 3.12 or lower if you run it from source (not 3.13).
+- **The on-screen display is English:** the labels inside the window are short English
+  words and Arabic lives in the console only, which is a limit of OpenCV itself and
+  not a choice.
+- **One camera at a time**, and no touch screens.
 
-## ملف الإعدادات
+## The config file
 
-أول تشغيل بيعمل ملف `hand_control_config.json` جنب البرنامج. تقدر تظبط منه كل حاجة من
-غير ما تلمس الكود:
+The first run writes `hand_control_config.json` next to the program. You can set
+everything from it without touching the code:
 
-| الإعداد | المعنى |
+| Setting | Meaning |
 |---|---|
-| `camera_index` | رقم الكاميرا (0 أول كاميرا، 1 اللي بعدها) |
-| `stable_frames` | كام فريم الحركة لازم تثبت قبل ما تتنفذ |
-| `pinch_threshold` | قد إيه لازم الإبهام والسبابة يقربوا لبعض عشان تتحسب قرصة |
-| `point_min_length` | طول الصبع اللي يتعبر إشارة |
-| `thumb_out_ratio` | الإبهام لازم يبعد عن الكف قد إيه (بالنسبة لمسافة الصوابع) عشان يتعبر حركة إبهام مش قبضة |
-| `mouse_margin` | نسبة من حدود الكاميرا بتتجاهل، عشان المؤشر يوصل لطرف الشاشة |
-| `mouse_smoothing` | من 0 لـ 1: أعلى = المؤشر يتبع الإيد أسرع |
-| `drag_smoothing` | نفس الحاجة وقت السحب |
-| `mouse_sensitivity` | أكبر من 1 = حركة الإيد الصغيرة تغطي الشاشة كلها |
-| `cooldown_seconds` | أقل وقت بين تنفيذين لنفس الحركة |
-| `scroll_interval` / `scroll_step` | سرعة السكرول وقد إيه كل خطوة |
-| `volume_interval` / `arrow_interval` / `zoom_interval` | سرعة التكرار لكل حركة |
-| `shortcuts` | الاختصارات نفسها (`back`, `forward`, `alt_tab`, `zoom_in`, `zoom_out`) |
-| `hud`, `show_fps`, `help_seconds` | شكل الشاشة |
-| `hotkeys` | مفاتيح التحكم (`toggle`, `quit`, `hud`, `reload`, `help`) |
-| `language` | `ar` أو `en` أو `both` لرسائل الكونسول |
+| `camera_index` | Camera number (0 is the first camera, 1 the next) |
+| `stable_frames` | How many frames a gesture must hold before it fires |
+| `pinch_threshold` | How close the thumb and index must be to count as a pinch |
+| `point_min_length` | How long a finger must be to count as pointing |
+| `thumb_out_ratio` | How far the thumb must sit from the palm (relative to the finger spread) to count as a thumb gesture rather than a fist |
+| `mouse_margin` | A share of the camera edge that is ignored, so the pointer can reach the screen edge |
+| `mouse_smoothing` | 0 to 1: higher follows your hand faster |
+| `drag_smoothing` | The same, while dragging |
+| `mouse_sensitivity` | Above 1 means a small hand move covers the whole screen |
+| `cooldown_seconds` | Minimum time between two firings of the same gesture |
+| `scroll_interval` / `scroll_step` | Scroll speed and how far each step goes |
+| `volume_interval` / `arrow_interval` / `zoom_interval` | Repeat speed for each gesture |
+| `shortcuts` | The shortcuts themselves (`back`, `forward`, `alt_tab`, `zoom_in`, `zoom_out`) |
+| `hud`, `show_fps`, `help_seconds` | How the display looks |
+| `hotkeys` | The control keys (`toggle`, `quit`, `hud`, `reload`, `help`) |
+| `language` | `ar`, `en` or `both` for the console messages |
 
-لو الملف فيه غلط، البرنامج بيشتغل بالإعدادات الافتراضية وبيقولك في الكونسول.
+If the file has a mistake in it, the program runs on the defaults and tells you in the
+console.
 
-## التشغيل من السورس
+## Running from source
 
 ```bash
 git clone https://github.com/samygamalelshaeir-lab/hand-control.git
@@ -147,31 +158,32 @@ pip install -r requirements.txt
 python hand_control.py
 ```
 
-`python hand_control.py --list-gestures` بيطبع جدول الحركات في الكونسول.
+`python hand_control.py --list-gestures` prints the gesture table in the console.
 
-## الاختبارات
+## Tests
 
-كل الحركات بتتختبر من غير كاميرا: الكاميرا و MediaPipe و pyautogui بيتستبدلوا بمدخلات
-مكتوبة، لكن باقي الكود هو الكود الحقيقي.
+Every gesture is tested without a camera: the camera, MediaPipe and pyautogui are
+replaced with scripted input, but the rest is the real code.
 
 ```bash
 pip install -r requirements-dev.txt
 python tests/run_tests.py
 ```
 
-فيه كمان اختبار من الآخر للآخر (`tests/test_app_loop.py`) بيشغّل `hand_control.main()`
-نفسه ويتأكد إن كل حركة بتوصل للموس والكيبورد بالشكل الصح.
+There is also an end to end test (`tests/test_app_loop.py`) that runs
+`hand_control.main()` itself and checks that every gesture reaches the mouse and the
+keyboard the right way.
 
-## فيديو الديمو
+## Demo video
 
-`demo/make_demo.py` بيسجّل فيديو للتطبيق وهو شغال. نفس الاختبارات: التطبيق الحقيقي،
-وإدخال الإيد متحاكي.
+`demo/make_demo.py` records a video of the app while it runs. Same approach as the
+tests: the real app, with the hand input simulated.
 
 ```bash
 python demo/make_demo.py --out demo/hand-control-demo.mp4
 ```
 
-## بناء الـ exe
+## Building the exe
 
 ```bash
 pip install pyinstaller
@@ -179,74 +191,44 @@ python -m PyInstaller --onefile --name HandControl --version-file version_info.t
     --collect-all mediapipe hand_control.py
 ```
 
-النتيجة في `dist/HandControl.exe`. فيه GitHub Actions بيبني الـ exe ويرفعه على Releases
-أوتوماتيك لما أدفع تاج زي `v2.1.0`، فمش محتاج ويندوز عشان تعمل نسخة. ملف
-`version_info.txt` هو اللي بيحط رقم النسخة جوه الـ exe عشان ويندوز يعرضه في Properties.
+The result is `dist/HandControl.exe`. A GitHub Actions workflow builds the exe and
+uploads it to Releases automatically when I push a tag like `v2.1.0`, so you do not
+need Windows to make a build. `version_info.txt` is what puts the version number
+inside the exe so Windows shows it in Properties.
 
-## الخصوصية
+## Privacy
 
-- صورة الكاميرا مش بتتعرض ومش بتتسجل ومش بتترفع على أي سيرفر.
-- مفيش نت مطلوب بعد التنزيل، ومفيش حساب ومفيش تتبّع.
-- اللي بيتحفظ على جهازك: `hand_control_config.json` (إعداداتك)، وملف لوج لو البرنامج
-  كتبه.
+- The camera picture is never shown, never recorded and never uploaded to any server.
+- No internet is needed after the download, and there is no account and no tracking.
+- What is saved on your machine: `hand_control_config.json` (your settings), and a log
+  file if the program writes one.
 
-## مشاكل شائعة
+## Common problems
 
-| المشكلة | الحل |
+| Problem | Fix |
 |---|---|
-| "مش لاقي الكاميرا" | اقفل زوم وأي تاب بيستخدم الكاميرا، أو غيّر `camera_index` في الإعدادات |
-| الكاميرا فتحت بس مفيش صورة | نفس الحل: الكاميرا مستخدمة في برنامج تاني |
-| `pip install` فشل | إنت على بايثون 3.13+؛ استخدم 3.12 |
-| المؤشر بيرعش | قلّل `mouse_smoothing` لـ 0.2 أو 0.15 |
-| المؤشر مش بيوصل لطرف الشاشة | قلّل `mouse_margin` لـ 0.1 |
-| الحركة مش بتتنفذ | قرّب إيدك من الكاميرا أو زوّد الإضاءة، وبص على `pinch` في الشاشة |
-| ويندوز منعه ومفيش زرار Run anyway | ده Smart App Control، ومفيش طريقة من جوه البرنامج تتحايل عليه |
+| "Camera not found" | Close Zoom and any tab using the camera, or change `camera_index` in the config |
+| The camera opened but there is no picture | Same fix: another program is using the camera |
+| `pip install` failed | You are on Python 3.13 or newer; use 3.12 |
+| The pointer shakes | Lower `mouse_smoothing` to 0.2 or 0.15 |
+| The pointer does not reach the screen edge | Lower `mouse_margin` to 0.1 |
+| The gesture does not fire | Bring your hand closer to the camera or add light, and watch the `pinch` readout on screen |
+| Windows blocked it with no Run anyway button | That is Smart App Control, and there is no way around it from inside the program |
 
-## الترخيص
+## Licence
 
-MIT (شوف `LICENSE`). جوه المشروع موديل MediaPipe Hands بترخيص Apache 2.0.
+MIT (see `LICENSE`). The project contains the MediaPipe Hands model under Apache 2.0.
 
-## إزاي تكلمني
+## How to reach me
 
-أي سؤال أو مشكلة أو اقتراح: افتح Issue في المستودع ده، أو ابعتلي على جيت هاب
-[@samygamalelshaeir-lab](https://github.com/samygamalelshaeir-lab) أو على
+Any question, problem or suggestion: open an issue in this repository, or reach me on
+GitHub at [@samygamalelshaeir-lab](https://github.com/samygamalelshaeir-lab) or on
 [LinkedIn](https://www.linkedin.com/in/samy-gamal-elshaeir-181b48357).
 
-## عني
+## About me
 
-أنا سامي جمال، طالب علوم حاسب في جامعة الملك سلمان الدولية، سنة تالتة، متخرج 2028.
-بابني تطبيقات صغيرة كاملة من أول الفكرة لحد النسخة اللي الناس تنزّلها، وبستخدم بايثون
-و Flutter.
+I am Samy Gamal, a computer science student at King Salman International University,
+third year, graduating 2028. I build small apps end to end, from the idea to the
+version people download, and I work in Python and Flutter.
 
-بدوّر على تدريب (internship) في Flutter أو الويب أو الأمن السيبراني، عن بعد أو في مصر.
-
----
-
-## English
-
-I am Samy Gamal, a computer science student at King Salman International University
-(third year, graduating 2028). Hand Control turns hand gestures in front of a webcam
-into real mouse and keyboard input: MediaPipe tracks 21 hand landmarks per frame,
-OpenCV reads the camera, and pyautogui sends the clicks and key presses. Twenty
-gestures, packaged as a single Windows exe. The on-screen labels are short English
-words because OpenCV cannot draw Arabic letters; the console messages are Arabic and
-English.
-
-I built it because I wanted to see how far a plain laptop camera could go, and then
-kept it because I use it myself.
-
-**Honest limits:** it needs decent light and your hand fairly close to the camera, one
-gesture fires once until you change your hand shape, and it really does move your
-mouse, so keep the pause key handy. The exe is about 231 MB because MediaPipe travels
-inside it. It is unsigned, so SmartScreen may warn and Smart App Control on Windows 11
-may block it outright.
-
-**Run it:** Python 3.9 to 3.12, `pip install -r requirements.txt`, then
-`python hand_control.py`. Download page:
-<https://github.com/samygamalelshaeir-lab/hand-control/releases/latest>
-
-[Report a problem or suggest an improvement for HandControl](https://docs.google.com/forms/d/e/1FAIpQLSf7bWw6qCifxYrxS0K8TeBLzXC0WVGrAMlNnhzqg4tCthkkvA/viewform?usp=header).
-
-**Contact:** open an issue here, or reach me on GitHub at
-[@samygamalelshaeir-lab](https://github.com/samygamalelshaeir-lab). I am looking for an
-internship in Flutter, web or security, remote or in Egypt.
+I am looking for an internship in Flutter, web or security, remote or in Egypt.
